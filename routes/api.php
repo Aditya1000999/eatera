@@ -20,6 +20,15 @@ use App\Http\Controllers\ChatbotController;
 
 use App\Http\Middleware\IsAdmin;
 
+// Handle CORS preflight requests
+Route::options('/{any}', function () {
+    return response('', 200)
+        ->header('Access-Control-Allow-Origin', '*')
+        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept')
+        ->header('Access-Control-Max-Age', '86400');
+})->where('any', '.*');
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
@@ -88,10 +97,10 @@ Route::middleware('auth:sanctum')->get(
 );
 
 Route::middleware('auth:sanctum')->prefix('community')->group(function () {
-    Route::get('/posts', [CommunityPostController::class, 'index']); // lihat post approved
-    Route::post('/posts', [CommunityPostController::class, 'store']); // buat post
-    Route::put('/posts/{id}', [CommunityPostController::class, 'update']); // edit post
-    Route::delete('/posts/{id}', [CommunityPostController::class, 'destroy']); // hapus post
+    Route::get('/posts', [CommunityPostController::class, 'index']);
+    Route::post('/posts', [CommunityPostController::class, 'store']);
+    Route::put('/posts/{id}', [CommunityPostController::class, 'update']);
+    Route::delete('/posts/{id}', [CommunityPostController::class, 'destroy']);
 
     Route::post('/posts/{id}/like', [CommunityInteractionController::class, 'toggleLike']);
     Route::post('/posts/{id}/comment', [CommunityInteractionController::class, 'comment']);
@@ -101,7 +110,6 @@ Route::middleware('auth:sanctum')->prefix('community')->group(function () {
 
     Route::post('/posts/{id}/report', [CommunityReportController::class, 'reportPost']);
 });
-
 
 Route::post('/register',[LoginController::class,'register']);
 Route::post('/login',[LoginController::class,'login']);

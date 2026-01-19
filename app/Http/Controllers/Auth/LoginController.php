@@ -33,7 +33,6 @@ class LoginController extends Controller
             'role' => 'calomate'
         ]);
 
-        // Calculate target calories using Harris-Benedict formula
         $age = Carbon::parse($r->date_of_birth)->age;
         
         $bmr = ($r->gender === 'male')
@@ -48,7 +47,6 @@ class LoginController extends Controller
 
         $target_calories = round($bmr + $adjustment);
 
-        // Create profile with calculated target_calories
         UserProfile::create([
             'user_id' => $user->id,
             'gender' => $r->gender,
@@ -60,13 +58,20 @@ class LoginController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Register success, please login'
-        ], 201);
+            'success' => true,
+            'message' => 'Register success, please login',
+            'data' => [
+                'user' => $user
+            ]
+        ], 201)
+        ->header('Access-Control-Allow-Origin', '*')
+        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     }
 
     public function login(Request $r)
     {
-        \Log::info('Login attempt', ['email' => $r->email, 'request' => $r->all()]);
+        \Log::info('Login attempt', ['email' => $r->email]);
         
         $r->validate([
             'email'    => 'required|email',
@@ -75,30 +80,57 @@ class LoginController extends Controller
 
         $user = User::where('email', $r->email)->first();
         
-        \Log::info('User lookup', ['email' => $r->email, 'found' => !!$user, 'user_id' => $user?->id]);
+        \Log::info('User lookup', ['found' => !!$user, 'user_id' => $user?->id]);
 
         if (!$user || !Hash::check($r->password, $user->password)) {
             \Log::warning('Login failed', ['email' => $r->email]);
-            throw ValidationException::withMessages([
-                'email' => ['Invalid credentials']
-            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid credentials'
+            ], 401)
+            ->header('Access-Control-Allow-Origin', '*')
+            ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+            ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
         }
 
+        // Delete old tokens
+        $user->tokens()->delete();
+        
         $token = $user->createToken('api-token')->plainTextToken;
         
-        \Log::info('Login successful', ['email' => $r->email, 'user_id' => $user->id]);
+        // Load profile
+        $user->load('profile');
+        
+        \Log::info('Login successful', ['user_id' => $user->id]);
 
         return response()->json([
+            'success' => true,
             'message' => 'Login successful',
-            'user'  => $user,
-            'token' => $token
-        ]);
+            'data' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'token' => $token,
+                'profile' => $user->profile
+            ]
+        ], 200)
+        ->header('Access-Control-Allow-Origin', '*')
+        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     }
 
     public function logout(Request $r)
     {
         $r->user()->tokens()->delete();
 
-        return response()->json(['message' => 'Logged out']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Logged out successfully'
+        ], 200)
+        ->header('Access-Control-Allow-Origin', '*')
+        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     }
 }
