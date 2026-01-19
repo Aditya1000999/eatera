@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Diagram - Sistem Monitoring Hama Sawah</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 25px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .controls label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #495057;
+            font-size: 1.1em;
+        }
+
+        .controls select {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .controls select:hover {
+            border-color: #667eea;
+        }
+
+        .controls select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .diagram-container {
+            padding: 40px;
+            overflow-x: auto;
+            background: white;
+        }
+
+        .diagram {
+            min-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Swimlane Styles */
+        .swimlane-container {
+            display: flex;
+            border: 2px solid #333;
+            min-height: 600px;
+        }
+
+        .swimlane {
+            flex: 1;
+            border-right: 2px solid #333;
+            position: relative;
+            padding: 60px 20px 20px 20px;
+        }
+
+        .swimlane:last-child {
+            border-right: none;
+        }
+
+        .swimlane-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* Node Styles */
+        .start-node, .end-node {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .start-node {
+            background: #000;
+        }
+
+        .end-node {
+            background: #000;
+            border: 4px solid #000;
+            box-sizing: border-box;
+        }
+
+        .end-node::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .activity {
+            background: white;
+            border: 2px solid #333;
+            border-radius: 25px;
+            padding: 12px 20px;
+            margin: 15px auto;
+            max-width: 250px;
+            text-align: center;
+            font-size: 0.95em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .decision {
+            background: white;
+            border: 2px solid #333;
+            width: 180px;
+            height: 180px;
+            margin: 20px auto;
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .decision-text {
+            transform: rotate(-45deg);
+            text-align: center;
+            font-size: 0.85em;
+            font-weight: 600;
+            max-width: 120px;
+        }
+
+        .fork-join {
+            width: 80%;
+            height: 6px;
+            background: #000;
+            margin: 20px auto;
+        }
+
+        /* Arrow Styles */
+        .arrow {
+            width: 2px;
+            background: #333;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .arrow::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 10px solid #333;
+        }
+
+        .arrow-horizontal {
+            height: 2px;
+            background: #333;
+            position: relative;
+        }
+
+        .arrow-horizontal::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 10px solid #333;
+        }
+
+        .label {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #495057;
+            padding: 5px;
+            text-align: center;
+        }
+
+        /* Specific diagram layouts */
+        .flow-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .flow-horizontal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .controls {
+                display: none;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Activity Diagram</h1>
+            <p>Sistem Monitoring Hama Sawah dengan IoT ESP32-CAM</p>
+        </div>
+
+        <div class="controls">
+            <label for="diagramSelect">📊 Pilih Activity Diagram:</label>
+            <select id="diagramSelect" onchange="changeDiagram()">
+                <option value="login">Login & Register Petani</option>
+                <option value="membuka">Membuka Aplikasi</option>
+                <option value="dashboard">Melihat Dashboard</option>
+                <option value="monitoring-on">Mengaktifkan Sistem Monitoring</option>
+                <option value="monitoring-off">Menonaktifkan Sistem Monitoring</option>
+                <option value="capture">Melakukan Capture Manual</option>
+                <option value="history">Melihat Riwayat Deteksi</option>
+                <option value="detail">Melihat Detail Deteksi</option>
+                <option value="delete">Menghapus Data Deteksi</option>
+                <option value="notifikasi">Menerima Notifikasi Deteksi</option>
+                <option value="admin-config">Konfigurasi Backend (Administrator)</option>
+            </select>
+        </div>
+
+        <div class="diagram-container">
+            <div id="diagramContent" class="diagram"></div>
+        </div>
+    </div>
+
+    <script>
+        const diagrams = {
+            login: `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Buka Aplikasi</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Sudah Punya Akun?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div style="display: flex; gap: 50px; margin: 20px 0;">
+                                <div style="flex: 1;">
+                                    <div class="label">Tidak</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Input Data Registrasi<br>(Email & Password)</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Klik Tombol "Daftar"</div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="label">Ya</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Input Email & Password</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Klik Tombol "Login"</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Sistem</div>
+                        <div class="flow-vertical" style="margin-top: 300px;">
+                            <div class="activity">Tampilkan Halaman Login/Register</div>
+                            <div class="arrow" style="height: 120px;"></div>
+                            <div class="fork-join"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div style="display: flex; gap: 50px; margin: 20px 0;">
+                                <div style="flex: 1;">
+                                    <div class="activity">Validasi Data Registrasi</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="decision">
+                                        <div class="decision-text">Email Sudah Terdaftar?</div>
+                                    </div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="label">Tidak</div>
+                                    <div class="activity">Simpan Data User ke Database</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Tampilkan Pesan "Registrasi Berhasil"</div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="activity">Validasi Email & Password</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="decision">
+                                        <div class="decision-text">Data Valid?</div>
+                                    </div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="label">Ya</div>
+                                    <div class="activity">Buat Session Token</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Redirect ke Dashboard</div>
+                                </div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="fork-join"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            
+            membuka: `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Buka Aplikasi Flutter</div>
+                            <div class="arrow" style="height: 400px;"></div>
+                            <div class="activity">Lihat Dashboard</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Sistem</div>
+                        <div class="flow-vertical">
+                            <div style="height: 70px;"></div>
+                            <div class="activity">Load Cache Data dari SharedPreferences</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Test Connection ke Backend API<br>(GET /ping)</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Backend Online?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div style="display: flex; gap: 20px;">
+                                <div style="flex: 1;">
+                                    <div class="label">Tidak</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Tampilkan Notifikasi "Backend Offline"</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Gunakan Data Cache</div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="label">Ya</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Get Status ESP32 & Sistem</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Update Data Terkini</div>
+                                </div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="fork-join"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Dashboard dengan Data</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Mulai Polling Setiap 3 Detik</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            dashboard: `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Lihat Dashboard</div>
+                            <div class="arrow" style="height: 600px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Sistem</div>
+                        <div class="flow-vertical">
+                            <div style="height: 70px;"></div>
+                            <div class="activity">Tampilkan Status ESP32<br>(Online/Offline)</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Status Camera<br>(Active/Sleep)</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Total Deteksi & Status Kondisi Sawah</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Toggle Monitoring & Tombol Capture</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Preview Deteksi Terbaru</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Auto-Refresh Setiap 3 Detik</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Ada Deteksi Baru?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="label">Ya</div>
+                            <div class="activity">Tampilkan Notifikasi Pop-up & Update Info</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            'monitoring-on': `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tap Toggle Switch "Sistem Monitoring" ke ON</div>
+                            <div class="arrow" style="height: 500px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Aplikasi</div>
+                        <div class="flow-vertical">
+                            <div style="height: 70px;"></div>
+                            <div class="activity">Kirim POST<br>/api/system/control<br>{"active": true}</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Backend Online?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div style="display: flex; gap: 20px;">
+                                <div style="flex: 1;">
+                                    <div class="label">Tidak</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Tampilkan Error</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Toggle Kembali ke OFF</div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="label">Ya</div>
+                                    <div class="arrow" style="height: 120px;"></div>
+                                    <div class="activity">Update UI: Badge "Camera Active"</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Enable Tombol Manual</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Mulai Polling Deteksi Baru</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Backend/ESP32</div>
+                        <div class="flow-vertical">
+                            <div style="height: 250px;"></div>
+                            <div class="activity">Backend Update Database</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Publish MQTT Command</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">ESP32 Terima Command</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Mulai Auto-Capture Setiap 30 Detik</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            'monitoring-off': `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tap Toggle Switch ke OFF</div>
+                            <div class="arrow" style="height: 450px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Aplikasi</div>
+                        <div class="flow-vertical">
+                            <div style="height: 70px;"></div>
+                            <div class="activity">Kirim POST<br>/api/system/control<br>{"active": false}</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Backend Online?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div style="display: flex; gap: 20px;">
+                                <div style="flex: 1;">
+                                    <div class="label">Tidak</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Tampilkan Error</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Toggle Tetap ON</div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="label">Ya</div>
+                                    <div class="arrow" style="height: 80px;"></div>
+                                    <div class="activity">Update UI: Badge "Camera Sleep 💤"</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Disable Tombol Manual</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Stop Polling Deteksi</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Backend/ESP32</div>
+                        <div class="flow-vertical">
+                            <div style="height: 250px;"></div>
+                            <div class="activity">Backend Update Database</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Publish MQTT Command</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">ESP32 Set Camera Sleep Mode</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Stop Auto-Capture</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            capture: `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tap Tombol "Ambil Gambar Manual"</div>
+                            <div class="arrow" style="height: 700px;"></div>
+                            <div class="activity">Lihat Hasil Deteksi</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Aplikasi</div>
+                        <div class="flow-vertical">
+                            <div style="height: 70px;"></div>
+                            <div class="activity">Kirim POST /api/trigger-capture</div>
+                            <div class="arrow" style="height: 500px;"></div>
+                            <div class="activity">Polling (3x Interval 1.5s)</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Hasil Deteksi</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Update Dashboard & Gallery</div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Backend/ESP32</div>
+                        <div class="flow-vertical">
+                            <div style="height: 110px;"></div>
+                            <div class="activity">Backend Publish MQTT "CAPTURE"</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">ESP32 Ambil Foto</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Cahaya Cukup?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="label">Ya</div>
+                            <div class="activity">Encode Base64 & Kirim via MQTT</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Backend Reassemble & Decode</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Kirim ke Roboflow API untuk Deteksi</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Ada Hama?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="label">Ya</div>
+                            <div class="activity">Simpan Hasil Deteksi ke Database</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            history: `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tap Menu "Deteksi Terbaru"</div>
+                            <div class="arrow" style="height: 400px;"></div>
+                            <div class="activity">Lihat Gallery Riwayat</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Aplikasi</div>
+                        <div class="flow-vertical">
+                            <div style="height: 70px;"></div>
+                            <div class="activity">Kirim GET /api/history?limit=50</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Backend Online?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div style="display: flex; gap: 20px;">
+                                <div style="flex: 1;">
+                                    <div class="label">Tidak</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Load dari Cache</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Tampilkan Badge "Mode Offline"</div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="label">Ya</div>
+                                    <div class="arrow" style="height: 80px;"></div>
+                                    <div class="activity">Render Gallery Card (Foto, Nama Hama, Confidence, Timestamp)</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Simpan ke Cache Lokal</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Backend</div>
+                        <div class="flow-vertical">
+                            <div style="height: 270px;"></div>
+                            <div class="activity">Query Database</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">JOIN Tabel Detections</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Return Data JSON</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            detail: `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tap Salah Satu Card Deteksi</div>
+                            <div class="arrow" style="height: 400px;"></div>
+                            <div class="activity">Lihat Detail Lengkap</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Aplikasi</div>
+                        <div class="flow-vertical">
+                            <div style="height: 70px;"></div>
+                            <div class="activity">Buka Halaman Detail</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Gambar Full Size dengan Bounding Box</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Info: Tanggal, Waktu, Total Hama, Confidence</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan List Detail Setiap Hama</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Tombol "Hapus" dan "Tutup"</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            delete: `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tap Tombol "Hapus"</div>
+                            <div class="arrow" style="height: 120px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Konfirmasi "Ya"?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div style="display: flex; gap: 20px;">
+                                <div style="flex: 1;">
+                                    <div class="label">Tidak</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Tutup Dialog</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="end-node"></div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="label">Ya</div>
+                                    <div class="arrow" style="height: 250px;"></div>
+                                    <div class="activity">Lihat Notifikasi "Berhasil Dihapus"</div>
+                                    <div class="arrow" style="height: 30px;"></div>
+                                    <div class="end-node"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Aplikasi</div>
+                        <div class="flow-vertical">
+                            <div style="height: 70px;"></div>
+                            <div class="activity">Tampilkan Dialog Konfirmasi</div>
+                            <div class="arrow" style="height: 250px;"></div>
+                            <div class="activity">Kirim DELETE /api/delete/{id}</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Backend Online?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="label">Ya</div>
+                            <div class="activity">Hapus dari Cache</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Refresh UI</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Tampilkan Notifikasi</div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Backend</div>
+                        <div class="flow-vertical">
+                            <div style="height: 420px;"></div>
+                            <div class="activity">Hapus dari Database</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Update Total Detections</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Return Success Response</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            notifikasi: `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Petani</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 500px;"></div>
+                            <div class="activity">Terima Notifikasi "🐛 [Nama Hama] Terdeteksi!"</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Aplikasi</div>
+                        <div class="flow-vertical">
+                            <div style="height: 250px;"></div>
+                            <div class="activity">Polling GET /data</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Terima newDetection = true</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Cek processed_ids</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">ID Sudah Ada?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="label">Tidak</div>
+                            <div class="activity">Tampilkan Notifikasi Push</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Update Dashboard & Gallery</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Simpan ID ke processed_ids</div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Backend</div>
+                        <div class="flow-vertical">
+                            <div style="height: 40px;"></div>
+                            <div class="activity">ESP32 Auto-Capture</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Terima Gambar via MQTT</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Proses AI Detection</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Hama Terdeteksi?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="label">Ya</div>
+                            <div class="activity">Simpan ke Database</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Set newDetection Flag</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            'admin-config': `
+                <div class="swimlane-container">
+                    <div class="swimlane">
+                        <div class="swimlane-header">Administrator</div>
+                        <div class="flow-vertical">
+                            <div class="start-node"></div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Login Administrator</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Akses Server</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Buka File Konfigurasi</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Set Konfigurasi Database, MQTT, Roboflow</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Set Timezone & Threshold</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Save Konfigurasi</div>
+                            <div class="arrow" style="height: 350px;"></div>
+                            <div class="activity">Verifikasi Koneksi dari Log</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="end-node"></div>
+                        </div>
+                    </div>
+                    <div class="swimlane">
+                        <div class="swimlane-header">Sistem</div>
+                        <div class="flow-vertical">
+                            <div style="height: 450px;"></div>
+                            <div class="activity">Restart Backend Service</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Test MySQL Connection</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Test MQTT Broker Connection</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="activity">Test Roboflow API</div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div class="decision">
+                                <div class="decision-text">Semua Koneksi OK?</div>
+                            </div>
+                            <div class="arrow" style="height: 30px;"></div>
+                            <div style="display: flex; gap: 20px;">
+                                <div style="flex: 1;">
+                                    <div class="label">Tidak</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Log Error</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Tampilkan Error Message</div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="label">Ya</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">Log Success</div>
+                                    <div class="arrow" style="height: 20px;"></div>
+                                    <div class="activity">System Ready</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        function changeDiagram() {
+            const select = document.getElementById('diagramSelect');
+            const content = document.getElementById('diagramContent');
+            content.innerHTML = diagrams[select.value];
+        }
+
+        // Initialize with first diagram
+        changeDiagram();
+    </script>
+</body>
+</html>
