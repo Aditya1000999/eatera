@@ -63,10 +63,7 @@ class LoginController extends Controller
             'data' => [
                 'user' => $user
             ]
-        ], 201)
-        ->header('Access-Control-Allow-Origin', '*')
-        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        ], 201);
     }
 
     public function login(Request $r)
@@ -88,22 +85,21 @@ class LoginController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid credentials'
-            ], 401)
-            ->header('Access-Control-Allow-Origin', '*')
-            ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-            ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+            ], 401);
         }
 
         // Delete old tokens
         $user->tokens()->delete();
         
+        // Create new token
         $token = $user->createToken('api-token')->plainTextToken;
         
         // Load profile
         $user->load('profile');
         
-        \Log::info('Login successful', ['user_id' => $user->id]);
+        \Log::info('Login successful', ['user_id' => $user->id, 'has_token' => !!$token]);
 
+        // PENTING: Format response harus sesuai dengan Flutter parsing
         return response()->json([
             'success' => true,
             'message' => 'Login successful',
@@ -112,13 +108,11 @@ class LoginController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
-                'token' => $token,
+                'token' => $token,  // Token di dalam data object
                 'profile' => $user->profile
-            ]
-        ], 200)
-        ->header('Access-Control-Allow-Origin', '*')
-        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+            ],
+            'token' => $token  // Token juga di level root untuk backward compatibility
+        ], 200);
     }
 
     public function logout(Request $r)
@@ -128,9 +122,6 @@ class LoginController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Logged out successfully'
-        ], 200)
-        ->header('Access-Control-Allow-Origin', '*')
-        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        ], 200);
     }
 }
